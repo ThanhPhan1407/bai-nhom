@@ -1,10 +1,10 @@
 import json
 import os
 from datetime import datetime
-from typing import Any, Dict, List
-
+from typing import Any, Dict, List, Tuple
 
 def xep_loai_nguong_thua(level_stopped: int) -> Tuple[str, str]:
+    
     if level_stopped <= 2:
         return "Dễ (Cấp 1–2)", "Tân binh Ca-rô"
     if level_stopped <= 5:
@@ -15,6 +15,7 @@ def xep_loai_nguong_thua(level_stopped: int) -> Tuple[str, str]:
 
 
 class PlayerRecord:
+    
     def __init__(
         self,
         player_name: str,
@@ -43,7 +44,9 @@ class PlayerRecord:
         wins: int,
         draws: int,
     ) -> "PlayerRecord":
+        """Factory method: tính điểm & xét ngưỡng độ khó ngay khi người chơi thua ở `level_lost`."""
         tier, title = xep_loai_nguong_thua(level_lost)
+        # Công thức tính điểm tích lũy theo độ khó vượt qua
         total_score = wins * 100 + draws * 30 + (level_lost - 1) * 50
         return cls(
             player_name=player_name,
@@ -82,6 +85,7 @@ class PlayerRecord:
 
 
 class ScoreboardManager:
+   
     def __init__(self, filepath: str = "data/leaderboard.json") -> None:
         self.filepath = filepath
         self.records: List[PlayerRecord] = self._load()
@@ -103,7 +107,8 @@ class ScoreboardManager:
         with open(self.filepath, "w", encoding="utf-8") as f:
             json.dump([r.to_dict() for r in self.records], f, ensure_ascii=False, indent=2)
 
-    def add_or_update_record(self, new_record: PlayerRecord) -> bool
+    def add_or_update_record(self, new_record: PlayerRecord) -> bool:
+        
         for idx, existing in enumerate(self.records):
             if existing.player_name.lower() == new_record.player_name.lower():
                 if (new_record.total_score, new_record.max_level_reached) > (
